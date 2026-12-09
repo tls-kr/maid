@@ -1,0 +1,24 @@
+[Unit]
+Description=MAID / Paremiology dictionary app
+Documentation=file:///data/maid/README.md
+After=network.target
+
+[Service]
+Type=simple
+User=chris
+Group=chris
+WorkingDirectory=/data/maid
+ExecStart=/usr/bin/python3 /data/maid/serve.py --host 127.0.0.1 --port 8017
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=10
+
+# Hardening (app only reads its own files under /data/maid)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
