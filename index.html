@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<link rel="stylesheet" href="vendor/jquery.dataTables.min.css">
+<script type="text/javascript" src="vendor/jquery.min.js"></script>
+<script src="vendor/popper.min.js"></script>
+<script src="vendor/bootstrap.min.js"></script>
+<style>
+.select-filter { width: 7em }
+th { text-align: center }
+td { text-align: center }
+body { margin-top: 1em; margin-right: 1em; margin-bottom: 1em }
+</style>
+<script type="text/javascript" src="vendor/jquery.dataTables.min.js"></script>
+<script type="text/javascript">
+$(document).ready(function() {
+  $('#entries').DataTable({
+    dom: "<'row'<'col-sm-12 col-md-5 d-flex'f><'col-sm-12 col-md-5'><'col-sm-12 col-md-2'l>>" +
+         "<'row'<'col-sm-12 col-md-12'<'#showing-results'>>>" +
+         "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>" +
+         "<'row'<'col-sm-12'tr>>" +
+         "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+    serverSide: true,
+    processing: true,
+    bSort: false,
+    pageLength: 4,
+    lengthMenu: [4, 10, 25, 50, 100],
+    ajax: './ajax',
+    oLanguage: {
+      sInfo: "Showing _START_ to _END_ of _TOTAL_ matching entries",
+      sInfoEmpty: "Showing 0 to 0 of 0 entries",
+      sInfoFiltered: "<br />Number of all entries in the database: _MAX_",
+      sProcessing: '<div class="spinner-border" role="status"><span class="sr-only">Loading...</span></div>',
+    },
+    search: {
+      search: ''
+    },
+    drawCallback: function () {
+      $('.dataTables_filter input').focus()
+    },
+    initComplete: function () {
+      let input = $('.dataTables_filter input').unbind(),
+          self = this.api(),
+          doSearch = function (updateHistory = true) {
+            let searchTerm = input.val()
+            if (searchTerm !== '')
+              $('#showing-results').html('Showing results for <b>' + searchTerm + '</b>')
+            else
+              $('#showing-results').html('')
+            if (updateHistory) {
+              const queryString = searchTerm ? "?q=" + searchTerm : "./"
+              window.history.pushState({q: searchTerm}, searchTerm, queryString)
+              const searchTermInTitle = searchTerm ? `${searchTerm} : ` : ""
+              document.title = `${searchTermInTitle}MAID / Paremiology`
+            }
+            self.search(searchTerm).draw();
+          };
+
+      window.addEventListener('popstate', (event) => {
+          console.log("location: " + document.location + ", state: " + JSON.stringify(event.state));
+            let params = (new URL(document.location)).searchParams;
+            input.val(params.get("q"));
+
+            doSearch(false);
+      });
+
+      var $searchButton = $('<button class="btn btn-primary ml-1">')
+                     .text('Search')
+                     .click(function() {
+                       doSearch()
+                     }),
+          $clearButton = $('<button class="btn btn-primary ml-1">')
+                     .text('Reset')
+                     .click(function() {
+                        $(".select-filter input").prop("checked", false).change();
+                        input.val('');
+                        $searchButton.click();
+                     })
+      $('.dataTables_filter').append($searchButton, $clearButton);
+
+      input.bind('keypress', function(e) {
+        if (e.which == 13) {
+          $(this).attr("disabled", "disabled");
+          doSearch();
+          $(this).removeAttr("disabled");
+        }
+      })
+
+      $(document).bind('keypress', function(e) {
+        input.focus()
+      })
+
+      this.api().columns('.select-filter').every( function () {
+          var column = this;
+          var select = $('<label><input type="checkbox" />&nbsp;Choose</label>')
+              .appendTo( $(column.footer()).empty() )
+              .on( 'change', function () {
+                  var val = this.childNodes[0].checked;
+                  column
+                      .search( val ? 'tick' : '', true, false )
+                      .draw();
+              } );
+      } );
+    }
+  });
+
+  $("input[type='search']").on('keydown', function() {
+    $("input[type='checkbox']").prop('checked', false).trigger('change');
+  });
+
+  $(document).on('click', '.open-modal', function() {
+    var entryId = $(this).data('id');
+    $('.modal-title').html($(this).data('word'));
+    $('.modal-body').html('<div class="d-flex justify-content-center"><div class="spinner-border" role="status"><span class="sr-only">Loading...</span></div></div>');
+    $.ajax({
+      type: "GET",
+      url: './entry/?id=' + entryId,
+      data: { },
+      success: function(data) {
+        $('.modal-body').html(data);
+      }
+    });
+  });
+
+  $('#modalScrollable').on('hidden.bs.modal', function() {
+    $('.modal-body').html('');
+  });
+});
+</script>
+<title>MAID / Paremiology</title>
+</head>
+<body>
+<img src="img/maid-logo.jpg" width="250px" style="left: 0; top: 0; position: absolute">
+<div style="margin-left: 300px">
+  <table id="entries" class="display">
+  <thead>
+    <tr>
+      <th style="width: 12em">Headword</th>
+      <th class="select-filter" style="width: 10em">English (Harbsmeier)</th>
+      <th class="select-filter">MAID audio</th>
+      <th class="select-filter">MAID text</th>
+      <th class="select-filter" title="Thesaurus Linguae Sericae">TLS</th>
+      <th class="select-filter">成语大全</th>
+      <th class="select-filter">中国成语辞典</th>
+      <th class="select-filter">名賢集</th>
+    </tr>
+  </thead>
+  <tfoot>
+    <tr>
+      <th>Headword</th>
+      <th class="select-filter">English (Harbsmeier)</th>
+      <th class="select-filter">MAID audio</th>
+      <th class="select-filter">MAID transcription</th>
+      <th class="select-filter">TLS</th>
+      <th class="select-filter">成语大全</th>
+      <th class="select-filter">中国成语辞典</th>
+      <th class="select-filter">名賢集</th>
+    </tr>
+  </tfoot>
+  </table>
+</div>
+<div class="modal fade" id="modalScrollable" tabindex="-1" role="dialog" aria-labelledby="exampleModalScrollableTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="exampleModalScrollableTitle">Modal title</h2>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
