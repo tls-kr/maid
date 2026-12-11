@@ -12,12 +12,16 @@
 th { text-align: center }
 td { text-align: center }
 body { margin-top: 1em; margin-right: 1em; margin-bottom: 1em }
+.dataTables_filter { display: flex; align-items: center; white-space: nowrap }
+.dataTables_filter label { display: flex; align-items: center; flex: 1 1 auto; margin-bottom: 0 }
+.dataTables_filter input { flex: 1 1 auto; width: auto; min-width: 5em }
+.dataTables_filter .btn { flex: 0 0 auto }
 </style>
 <script type="text/javascript" src="vendor/jquery.dataTables.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function() {
   $('#entries').DataTable({
-    dom: "<'row'<'col-sm-12 col-md-5 d-flex'f><'col-sm-12 col-md-5'><'col-sm-12 col-md-2'l>>" +
+    dom: "<'row'<'col-sm-12 col-md-7 d-flex'f><'col-sm-12 col-md-3'><'col-sm-12 col-md-2'l>>" +
          "<'row'<'col-sm-12 col-md-12'<'#showing-results'>>>" +
          "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>" +
          "<'row'<'col-sm-12'tr>>" +
@@ -132,7 +136,7 @@ $(document).ready(function() {
 <title>MAID / Paremiology</title>
 </head>
 <body>
-<img src="img/maid-logo.jpg" width="250px" style="left: 0; top: 0; position: absolute">
+<a href="https://hxwd.org"><img src="img/maid-logo.jpg" width="250px" style="left: 0; top: 0; position: absolute" alt="MAID logo"></a>
 <div style="margin-left: 300px">
   <table id="entries" class="display">
   <thead>
@@ -160,6 +164,19 @@ $(document).ready(function() {
     </tr>
   </tfoot>
   </table>
+  <div id="footer" style="margin-top: 2em">
+    <hr>
+    <p>Copyright TLS Project 2026, licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" title="Creative Commons Attribution-ShareAlike 4.0 International License">CC BY SA</a> license (except some translations)</p>
+    <p>Developed at the <strong>Center for Innovative Informatics of the Humanities, Institute for Research in Humanities, Kyoto University</strong>, with support from the
+    <strong>Dean for Research, Department of East Asian Studies</strong>, and
+    <strong>Program in East Asian Studies, Princeton University</strong>.</p>
+    <p>Development supported by the <strong>sin-aps</strong> research group at <strong>Friedrich-Alexander-Universität Erlangen Nürnberg</strong>, with financial support from the <strong>Alexander von Humboldt Foundation</strong>.</p>
+    <p>Hosted by <strong>Princeton University, Department of East Asian Studies</strong>, in cooperation with <strong>Ruhr University Bochum, Center for the Study of Traditional Chinese Cultures</strong>.</p>
+    <p>Support from
+    <strong>Heidelberg University - Cluster of Excellence - Asia and Europe in a Global Context</strong>
+    and <strong>IKOS - University of Oslo</strong>
+    gratefully acknowledged.</p>
+  </div>
 </div>
 <div class="modal fade" id="modalScrollable" tabindex="-1" role="dialog" aria-labelledby="exampleModalScrollableTitle" aria-hidden="true">
   <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
